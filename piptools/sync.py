@@ -135,8 +135,9 @@ def merge(
             by_key[key] = ireq
             continue
 
-        existing_ireq = by_key.get(key)
-        if not existing_ireq:
+        try:
+            existing_ireq = by_key[key]
+        except KeyError:
             by_key[key] = ireq
             continue
 
