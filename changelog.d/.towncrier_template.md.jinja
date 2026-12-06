@@ -1,4 +1,5 @@
-{%- set is_draft_preview = versiondata["version"] == "DRAFT_VERSION" -%}
+{%- set version = versiondata["version"] -%}
+{%- set is_draft_preview = version == "DRAFT_VERSION" -%}
 {%- set special_category_admonitions = {
   'afterword': 'tip',
   'highlights': 'important',
@@ -7,7 +8,8 @@
 {%- if is_draft_preview -%}
 ## Unreleased Changes
 {% else -%}
-## {{ versiondata["version"] }}
+{%- set release_tag = version if version.startswith("v") else "v" ~ version -%}
+## [{{ version }}](https://github.com/pypa/pip-tools/releases/tag/{{ release_tag }})
 {% endif %}
 
 *{%- if is_draft_preview -%}Generated for preview on {% endif -%}{{ versiondata["date"] }}*
