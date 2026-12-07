@@ -15,7 +15,7 @@ repos:
         args: [--py310-plus]
 
   - repo: https://github.com/python-jsonschema/check-jsonschema.git
-    rev: 0.39.0
+    rev: 0.40.0
     hooks:
       - id: check-github-actions
       - id: check-github-workflows
