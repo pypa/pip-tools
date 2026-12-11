@@ -3330,9 +3330,36 @@ def test_raise_error_when_input_and_output_filenames_are_matched(
     )
 
     expected_error = (
-        f"Error: input and output filenames must not be matched: {req_out_path}"
+        f"Error: the input and output filenames must not be the same: "
+        f"{req_in_paths[0]}"
     )
     assert expected_error in out.stderr.splitlines()
+
+
+def test_raise_error_when_input_and_output_are_the_same_file(runner, tmp_path_cwd):
+    """
+    Inputs and outputs which differ only in how the path is spelled are still
+    the same file, and the input must not be overwritten by its own output.
+
+    Regression test: ``pip-compile requirements.txt -o ./requirements.txt``
+    used to compare raw strings, miss the collision, and silently overwrite
+    the input file with the generated output.
+    """
+    req_path = tmp_path_cwd / "requirements.txt"
+    original_content = "small-fake-a\n"
+    req_path.write_text(original_content, encoding="utf-8")
+
+    out = runner.pip_compile(
+        ["requirements.txt", "--output-file", "./requirements.txt"],
+        expect_exit_code=2,
+    )
+
+    expected_error = (
+        "Error: the input and output filenames must not be the same: "
+        "requirements.txt"
+    )
+    assert expected_error in out.stderr.splitlines()
+    assert req_path.read_text(encoding="utf-8") == original_content
 
 
 @pytest.mark.network

@@ -48,6 +48,22 @@ DEFAULT_REQUIREMENTS_OUTPUT_FILE = "requirements.txt"
 METADATA_FILENAMES = frozenset({"setup.py", "setup.cfg", "pyproject.toml"})
 
 
+def _paths_refer_to_same_file(path_a: str, path_b: str) -> bool:
+    """
+    Return ``True`` if both paths refer to the same file on disk.
+
+    Paths are compared by identity rather than by their string values, so that
+    e.g. ``requirements.txt`` and ``./requirements.txt`` are treated as equal.
+
+    ``os.path.samefile`` raises if either path does not exist yet, so fall back
+    to comparing resolved paths in that case.
+    """
+    try:
+        return os.path.samefile(path_a, path_b)
+    except OSError:
+        return Path(path_a).resolve() == Path(path_b).resolve()
+
+
 def _determine_linesep(
     strategy: str = "preserve", filenames: tuple[str, ...] = ()
 ) -> str:
@@ -261,10 +277,12 @@ def cli(
 
         output_file = _click_compat.open_output_file(ctx, file_name)
 
-    if output_file.name != "-" and output_file.name in src_files:
-        raise click.BadArgumentUsage(
-            f"input and output filenames must not be matched: {output_file.name}"
-        )
+    if output_file.name != "-":
+        for src_file in src_files:
+            if _paths_refer_to_same_file(output_file.name, src_file):
+                raise click.BadArgumentUsage(
+                    f"the input and output filenames must not be the same: {src_file}"
+                )
 
     if config:
         log.debug(f"Using pip-tools configuration defaults found in '{config!s}'.")
