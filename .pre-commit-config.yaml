@@ -1,6 +1,6 @@
 repos:
   - repo: https://github.com/psf/black-pre-commit-mirror
-    rev: 26.10.1
+    rev: 26.12.0
     hooks:
       - id: black
         args: [--target-version=py310]
@@ -119,7 +119,7 @@ repos:
           - "github.com/wasilibs/go-shellcheck/cmd/shellcheck@v0.11.1"
 
   - repo: https://github.com/jackdewinter/pymarkdown.git
-    rev: v0.9.42
+    rev: v0.9.43
     hooks:
     - id: pymarkdown
       alias: md-changelog
