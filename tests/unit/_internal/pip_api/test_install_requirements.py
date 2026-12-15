@@ -23,8 +23,24 @@ def test_copy_install_requirement_removes_pip_25_3_unsupported_opts(use_pep517):
 @pytest.mark.parametrize(
     ("req_line", "formatted", "parse_requirement_from_line"),
     (
-        pytest.param("foo", "<any>", install_req_from_line, id="bare"),
-        pytest.param("foo==1.2", "==1.2", install_req_from_line, id="exact"),
+        pytest.param(
+            "foo",
+            "<any>",
+            install_req_from_line,
+            id="bare",
+        ),
+        pytest.param(
+            "foo==1.2",
+            "==1.2",
+            install_req_from_line,
+            id="exact",
+        ),
+        pytest.param(
+            "foo >=1.2, <2",
+            ">=1.2,<2",
+            install_req_from_line,
+            id="range-sparse",
+        ),
         pytest.param(
             "foo>1.2,~=1.1,<1.5",
             "~=1.1,>1.2,<1.5",
