@@ -233,3 +233,28 @@ def test_build_metadata_from_dynamic_dependencies(tmp_path):
     assert [r.comes_from for r in metadata.requirements] == [
         f"foo ({pyproject_file.as_posix()})"
     ]
+
+
+def test_static_project_metadata_preserves_optional_dependency_markers(tmp_path):
+
+    pyproject = tmp_path / "pyproject.toml"
+    pyproject.write_text(
+        """
+[project]
+name = "demo"
+version = "0.1.0"
+
+[project.optional-dependencies]
+opt = ["some-pkg==1.0.0; sys_platform == 'win32'"]
+""".lstrip(),
+        encoding="utf-8",
+    )
+    meta = maybe_statically_parse_project_metadata(pyproject)
+    assert meta is not None
+    assert len(meta.requirements) == 1
+    req = meta.requirements[0]
+    assert req.markers is not None
+    assert "sys_platform" in str(req.markers)
+    assert "extra ==" in str(req.markers)
+    assert not req.markers.evaluate({"sys_platform": "linux", "extra": "opt"})
+    assert req.markers.evaluate({"sys_platform": "win32", "extra": "opt"})

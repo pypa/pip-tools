@@ -89,8 +89,11 @@ def maybe_statically_parse_project_metadata(
                 # from _prepare_requirements
                 requirement.url = src_file.parent.absolute().as_uri()
 
-            # Note we don't need to modify `requirement` to include this extra
-            marker = Marker(f"extra == '{extra}'")
+            extra_marker = f"extra == '{extra}'"
+            if requirement.marker:
+                marker = Marker(f"({requirement.marker}) and {extra_marker}")
+            else:
+                marker = Marker(extra_marker)
             install_requirements.append(
                 InstallRequirement(requirement, comes_from, markers=marker)
             )
