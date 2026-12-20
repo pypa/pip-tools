@@ -18,7 +18,7 @@ from pip._internal.req.constructors import parse_req_from_line
 from pip._vendor.packaging.markers import Marker
 from pip._vendor.packaging.requirements import Requirement
 
-from ._compat import _tomllib_compat
+from ._compat import _tomllib_compat, canonicalize_name
 from ._internal import _environment_variables, _pip_api
 
 PYPROJECT_TOML = "pyproject.toml"
@@ -84,7 +84,7 @@ def maybe_statically_parse_project_metadata(
     ):
         for req in reqs:
             requirement = Requirement(req)
-            if requirement.name == package_name:
+            if canonicalize_name(requirement.name) == canonicalize_name(package_name):
                 # Similar to logic for handling self-referential requirements
                 # from _prepare_requirements
                 requirement.url = src_file.parent.absolute().as_uri()
