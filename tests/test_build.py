@@ -139,11 +139,11 @@ def test_static_parse_of_self_referential_extra(
     src_file = tmp_path / "pyproject.toml"
     src_file.write_text(textwrap.dedent("""
             [project]
-            name = "foo"
+            name = "Foo_Bar"
             version = "0.1.0"
             [project.optional-dependencies]
             ext1 = ["bar"]
-            ext2 = ["foo[ext1]"]
+            ext2 = ["foo-bar[ext1]"]
             """))
 
     if input_path_is_absolute:
@@ -156,9 +156,9 @@ def test_static_parse_of_self_referential_extra(
     assert metadata.extras == ("ext1", "ext2")
     assert len(metadata.requirements) == 2
 
-    assert [r.name for r in metadata.requirements] == ["bar", "foo"]
+    assert [r.name for r in metadata.requirements] == ["bar", "foo-bar"]
     assert [r.comes_from for r in metadata.requirements] == [
-        f"foo ({parse_path.as_posix()})"
+        f"Foo_Bar ({parse_path.as_posix()})"
     ] * 2
 
     foo_req = metadata.requirements[1]
