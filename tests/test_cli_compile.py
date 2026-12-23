@@ -843,6 +843,55 @@ def test_upgrade_packages_option_irrelevant(pip_conf, runner, tmp_path_cwd):
     assert "small-fake-b==0.3" not in out.stderr.splitlines()
 
 
+@pytest.mark.parametrize(
+    ("extra_opts", "expect_small_fake_b"),
+    (
+        pytest.param((), False, id="extra not requested"),
+        pytest.param(("--extra", "dev"), True, id="extra requested"),
+    ),
+)
+def test_upgrade_packages_option_respects_requested_extras(
+    pip_conf, runner, tmp_path_cwd, extra_opts, expect_small_fake_b
+):
+    """
+    piptools ignores --upgrade-package/-P items which are only required by an extra,
+    unless that extra is requested.
+    """
+    (tmp_path_cwd / "pyproject.toml").write_text(dedent("""\
+        [project]
+        name = "sample"
+        version = "0.1"
+        dependencies = ["small-fake-a"]
+        [project.optional-dependencies]
+        dev = ["small-fake-b"]
+        """))
+    (tmp_path_cwd / "requirements.txt").write_text(
+        "small-fake-a==0.1\nsmall-fake-b==0.1"
+    )
+
+    out = runner.pip_compile(["--no-annotate", *extra_opts, "-P", "small-fake-b"])
+
+    assert "small-fake-a==0.1" in out.stderr.splitlines()
+    assert ("small-fake-b==0.3" in out.stderr.splitlines()) is expect_small_fake_b
+
+
+def test_upgrade_packages_option_respects_environment_markers(
+    pip_conf, runner, tmp_path_cwd
+):
+    """
+    piptools ignores --upgrade-package/-P items which are only required in another
+    environment.
+    """
+    (tmp_path_cwd / "requirements.in").write_text(
+        "small-fake-a\nsmall-fake-b ; python_version < '3'"
+    )
+
+    out = runner.pip_compile("--no-annotate -P small-fake-b")
+
+    assert "small-fake-a==0.2" in out.stderr.splitlines()
+    assert "small-fake-b" not in out.stderr
+
+
 def test_upgrade_packages_option_no_existing_file(pip_conf, runner, tmp_path_cwd):
     """
     piptools respects --upgrade-package/-P inline list when the output file
