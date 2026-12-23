@@ -454,8 +454,12 @@ def cli(
         msg = "--extra has effect only with setup.py and PEP-517 input formats"
         raise click.BadParameter(msg)
 
+    # Skip requirements of extras that were not requested or of other environments,
+    # otherwise `--upgrade-package` would add them to the output.
     primary_packages = {
-        key_from_ireq(ireq) for ireq in constraints if not ireq.constraint
+        key_from_ireq(ireq)
+        for ireq in constraints
+        if not ireq.constraint and ireq.match_markers(extras)
     }
 
     constraints.extend(
