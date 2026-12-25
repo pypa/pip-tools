@@ -668,4 +668,4 @@ https://img.shields.io/badge/project-yellow?label=PyPA&labelColor=ffd242&color=3
 [PEP 517]: https://peps.python.org/pep-0517/
 [PEP 660]: https://peps.python.org/pep-0660/
 [discord-chat]: https://discord.gg/pypa
-[discord-chat-image]: https://img.shields.io/discord/803025117553754132?label=Discord%20chat%20%23pip-tools&style=flat-square
+[discord-chat-image]: https://img.shields.io/discord/803025117553754132?label=Discord%20chat%20%23pip-tools&style=flat-square 
