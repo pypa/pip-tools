@@ -89,7 +89,6 @@ def _convert_generate_hashes(
         raise click.BadParameter("expected one of: on, off, single", param=param)
 
 
-
 color = click.option(
     "--color/--no-color",
     default=None,
