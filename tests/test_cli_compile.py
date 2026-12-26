@@ -2792,6 +2792,38 @@ def _mock_resolver_cls(monkeypatch: pytest.MonkeyPatch) -> MagicMock:
     return cls
 
 
+@pytest.mark.parametrize(
+    ("mode", "should_generate", "single_hash"),
+    (
+        ("on", True, False),
+        ("off", False, False),
+        ("single", True, True),
+    ),
+)
+def test_generate_hashes_mode_controls_resolver(
+    mode, should_generate, single_hash, runner, tmp_path_cwd, monkeypatch
+):
+    resolver_cls = _mock_resolver_cls(monkeypatch)
+    (tmp_path_cwd / "requirements.in").touch()
+
+    runner.pip_compile(
+        [
+            "--output-file",
+            "-",
+            f"--generate-hashes={mode}",
+            "requirements.in",
+        ]
+    )
+
+    resolver = resolver_cls.return_value
+    if should_generate:
+        resolver.resolve_hashes.assert_called_once_with(
+            set(), single_hash=single_hash
+        )
+    else:
+        resolver.resolve_hashes.assert_not_called()
+
+
 def _mock_build_project_metadata(monkeypatch: pytest.MonkeyPatch) -> MagicMock:
     func = MagicMock(
         return_value=ProjectMetadata(

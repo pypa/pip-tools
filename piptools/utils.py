@@ -364,6 +364,13 @@ def get_compile_command(click_ctx: click.Context) -> str:
             value = [value]
 
         for val in value:
+            if option_long_name == "--generate-hashes":
+                if val == "on":
+                    left_args.append("--generate-hashes")
+                elif val == "single":
+                    left_args.append("--generate-hashes=single")
+                continue
+
             # Flags don't have a value, thus add to args true or false option long name
             if option.is_flag:
                 # If there are false-options, choose an option name depending on a value

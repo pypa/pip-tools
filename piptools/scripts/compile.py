@@ -129,7 +129,6 @@ Examples:
 @options.allow_unsafe
 @options.strip_extras
 @options.generate_hashes
-@options.single_hash
 @options.reuse_hashes
 @options.max_rounds
 @options.src_files
@@ -174,8 +173,7 @@ def cli(
     newline: str,
     allow_unsafe: bool,
     strip_extras: bool | None,
-    generate_hashes: bool,
-    single_hash: bool,
+    generate_hashes: options.GenerateHashesT,
     reuse_hashes: bool,
     src_files: tuple[str, ...],
     max_rounds: int,
@@ -501,8 +499,8 @@ def cli(
         )
         results = resolver.resolve(max_rounds=max_rounds)
         hashes = (
-            resolver.resolve_hashes(results, single_hash=single_hash)
-            if generate_hashes
+            resolver.resolve_hashes(results, single_hash=(generate_hashes == "single"))
+            if generate_hashes != "off"
             else None
         )
     except NoCandidateFound as e:
