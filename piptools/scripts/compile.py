@@ -173,7 +173,7 @@ def cli(
     newline: str,
     allow_unsafe: bool,
     strip_extras: bool | None,
-    generate_hashes: bool,
+    generate_hashes: options.GenerateHashesT,
     reuse_hashes: bool,
     src_files: tuple[str, ...],
     max_rounds: int,
@@ -498,7 +498,11 @@ def cli(
             unsafe_packages=set(unsafe_package),
         )
         results = resolver.resolve(max_rounds=max_rounds)
-        hashes = resolver.resolve_hashes(results) if generate_hashes else None
+        hashes = (
+            resolver.resolve_hashes(results, single_hash=(generate_hashes == "single"))
+            if generate_hashes != "off"
+            else None
+        )
     except NoCandidateFound as e:
         if resolver_cls == LegacyResolver:  # pragma: no branch
             log.error(

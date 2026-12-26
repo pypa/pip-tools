@@ -10,7 +10,7 @@ from pathlib import Path
 from textwrap import dedent
 
 import pytest
-from click import BadOptionUsage, Context, FileError
+from click import BadOptionUsage, BadParameter, Context, FileError
 from pip._internal.req import InstallRequirement
 from pip._internal.resolution.resolvelib.requirements import SpecifierRequirement
 
@@ -418,6 +418,60 @@ def test_get_compile_command(tmp_path_cwd, cli_args, expected_command):
 
 
 @pytest.mark.parametrize(
+    ("cli_args", "expected_mode"),
+    (
+        ([], "off"),
+        (["--generate-hashes"], "on"),
+        (["--generate-hashes=on"], "on"),
+        (["--generate-hashes=off"], "off"),
+        (["--generate-hashes=single"], "single"),
+    ),
+)
+def test_generate_hashes_cli_modes(cli_args, expected_mode):
+    with compile_cli.make_context("pip-compile", cli_args) as ctx:
+        assert ctx.params["generate_hashes"] == expected_mode
+
+
+def test_generate_hashes_cli_rejects_invalid_mode():
+    with pytest.raises(BadParameter, match="on, off, single"):
+        compile_cli.make_context("pip-compile", ["--generate-hashes=invalid"])
+
+
+@pytest.mark.parametrize("mode", ("on", "off", "single"))
+def test_generate_hashes_config_modes(mode, make_config_file):
+    config_file = make_config_file("generate-hashes", mode)
+    ctx = Context(compile_cli)
+    ctx.params["src_files"] = (str(config_file),)
+
+    override_defaults_from_config_file(ctx, "config", None)
+
+    assert ctx.default_map["generate_hashes"] == mode
+
+
+def test_generate_hashes_config_rejects_invalid_mode(make_config_file):
+    config_file = make_config_file("generate-hashes", "invalid")
+
+    with pytest.raises(BadParameter, match="on, off, single"):
+        compile_cli.make_context("pip-compile", ["--config", str(config_file)])
+
+
+@pytest.mark.parametrize(
+    ("cli_args", "expected_command"),
+    (
+        (["--generate-hashes"], "pip-compile --generate-hashes"),
+        (["--generate-hashes=on"], "pip-compile --generate-hashes"),
+        (["--generate-hashes=single"], "pip-compile --generate-hashes=single"),
+        (["--generate-hashes=off"], "pip-compile"),
+    ),
+)
+def test_get_compile_command_generate_hashes_modes(
+    tmp_path_cwd, cli_args, expected_command
+):
+    with compile_cli.make_context("pip-compile", cli_args) as ctx:
+        assert get_compile_command(ctx) == expected_command
+
+
+@pytest.mark.parametrize(
     ("config_file", "expected_command"),
     (
         pytest.param(
@@ -664,7 +718,7 @@ def test_get_sys_path_for_python_executable():
         ("newline", "native"),
         ("allow-unsafe", True),
         ("strip-extras", True),
-        ("generate-hashes", True),
+        ("generate-hashes", "on"),
         ("reuse-hashes", False),
         ("max-rounds", 100),
         ("build-isolation", False),

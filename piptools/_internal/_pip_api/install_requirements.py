@@ -3,11 +3,22 @@ from __future__ import annotations
 import copy
 import typing as _t
 
+from pip._internal.models.link import Link
 from pip._internal.req import InstallRequirement
 from pip._internal.req.constructors import install_req_from_line
 from pip._vendor.packaging.specifiers import SpecifierSet
 from pip._vendor.packaging.utils import canonicalize_name
 from pip._vendor.packaging.version import Version
+
+
+def set_requirement_link(
+    ireq: InstallRequirement,
+    link: Link,
+) -> None:
+    ireq.link = link
+
+    if hasattr(ireq, "_source_link"):
+        ireq._source_link = link
 
 
 def create_install_requirement(

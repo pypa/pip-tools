@@ -12,6 +12,7 @@ from piptools.utils import UNSAFE_PACKAGES, override_defaults_from_config_file
 _FC = _t.TypeVar("_FC", bound="_t.Callable[..., _t.Any] | click.Command")
 
 BuildTargetT = _t.Literal["sdist", "wheel", "editable"]
+GenerateHashesT = _t.Literal["on", "off", "single"]
 ALL_BUILD_TARGETS: tuple[BuildTargetT, ...] = (
     "editable",
     "sdist",
@@ -67,6 +68,25 @@ def _color_callback(
 ) -> None:
     if value is not None:
         ctx.color = value
+
+
+def _convert_generate_hashes(
+    ctx: click.Context,
+    param: click.Parameter,
+    value: bool | str | None,
+) -> GenerateHashesT:
+    """
+    Get the value of the pip generate_hashes (or its default ) and convert it to the
+    correct form for the callback.
+    """
+    if value is True:
+        return "on"
+    elif value is False or value is None:
+        return "off"
+    elif value in ("on", "off", "single"):
+        return _t.cast(GenerateHashesT, value)
+    else:
+        raise click.BadParameter("expected one of: on, off, single", param=param)
 
 
 color = click.option(
@@ -276,9 +296,15 @@ strip_extras = click.option(
 
 generate_hashes = click.option(
     "--generate-hashes",
-    is_flag=True,
-    default=False,
-    help="Generate pip 8 style hashes in the resulting requirements file.",
+    is_flag=False,
+    flag_value="on",
+    default="off",
+    callback=_convert_generate_hashes,
+    help=(
+        "Generate hashes in the resulting requirements file. "
+        "Use '--generate-hashes=single' to generate only the best "
+        "matching hash for the current environment."
+    ),
 )
 
 reuse_hashes = click.option(
