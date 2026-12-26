@@ -2817,9 +2817,7 @@ def test_generate_hashes_mode_controls_resolver(
 
     resolver = resolver_cls.return_value
     if should_generate:
-        resolver.resolve_hashes.assert_called_once_with(
-            set(), single_hash=single_hash
-        )
+        resolver.resolve_hashes.assert_called_once_with(set(), single_hash=single_hash)
     else:
         resolver.resolve_hashes.assert_not_called()
 
