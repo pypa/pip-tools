@@ -12,6 +12,7 @@ from .install_requirements import (
     create_install_requirement,
     create_install_requirement_from_line,
     format_specifier,
+    set_requirement_link,
 )
 from .package_finder import (
     finder_allows_all_prereleases,
@@ -39,4 +40,5 @@ __all__ = (
     "finder_allows_prereleases_of_req",
     "postprocess_cli_options",
     "make_requirement_preparer_from_command",
+    "set_requirement_link",
 )

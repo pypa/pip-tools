@@ -122,3 +122,16 @@ def test_find_best_match_short_circuits_on_editables(
 
     assert pypi_repository.find_best_match(ireq) is ireq
     mock_find_all_candidates.assert_not_called()
+
+
+def test_find_best_match_preserves_source_link(
+    pip_conf,
+    pypi_repository,
+    from_line: _t.Callable[[str], InstallRequirement],
+) -> None:
+    ireq = from_line("small-fake-a==0.1")
+
+    result = pypi_repository.find_best_match(ireq)
+
+    assert result.link is not None
+    assert getattr(result, "source_link", result.link) == result.link

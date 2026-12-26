@@ -169,7 +169,7 @@ class PyPIRepository(BaseRepository):
             ireq,
         )
         # retain copy of link to best candidate (useful when generating a single hash)
-        requirement.link = best_candidate.link
+        _pip_api.set_requirement_link(requirement, best_candidate.link)
         return requirement
 
     def resolve_reqs(
