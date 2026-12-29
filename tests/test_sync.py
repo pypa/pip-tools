@@ -124,6 +124,52 @@ def test_merge(from_line):
 
 
 @pytest.mark.parametrize(
+    ("input_lines", "expected_specifier", "expected_extras"),
+    (
+        pytest.param(
+            ("requests[socks]==2.31.0", "requests[security]==2.31.0"),
+            "==2.31.0",
+            {"socks", "security"},
+            id="same-version-different-extras",
+        ),
+        pytest.param(
+            ("requests[socks]", "requests[security]==2.31.0"),
+            "==2.31.0",
+            {"socks", "security"},
+            id="unpinned-then-pinned",
+        ),
+        pytest.param(
+            ("requests[security]==2.31.0", "requests[socks]"),
+            "==2.31.0",
+            {"socks", "security"},
+            id="pinned-then-unpinned",
+        ),
+    ),
+)
+def test_merge_preserves_extras(
+    from_line, input_lines, expected_specifier, expected_extras
+):
+    requirements = [from_line(line) for line in input_lines]
+
+    merged = list(merge(requirements, ignore_conflicts=False))
+    assert len(merged) == 1
+    assert str(merged[0].specifier) == expected_specifier
+    assert merged[0].extras == expected_extras
+    assert merged[0].req is not None
+    assert merged[0].req.extras == expected_extras
+
+
+def test_merge_conflicting_versions_with_different_extras(from_line):
+    requirements = [
+        from_line("requests[socks]==2.31.0"),
+        from_line("requests[security]==2.32.0"),
+    ]
+
+    with pytest.raises(IncompatibleRequirements):
+        merge(requirements, ignore_conflicts=False)
+
+
+@pytest.mark.parametrize(
     ("input_lines", "merged_result_selects"),
     (
         pytest.param(

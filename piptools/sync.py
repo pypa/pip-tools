@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import collections
+import copy
 import os
 import sys
 import tempfile
@@ -156,8 +157,15 @@ def merge(
 
         # only write the new requirement if it has a link or specifier -- otherwise, any
         # existing value should be preserved
-        if any(new_spec):
-            by_key[key] = ireq
+        chosen = ireq if any(new_spec) else existing_ireq
+        merged_extras = existing_ireq.extras | ireq.extras
+        if merged_extras != chosen.extras:
+            chosen = copy.copy(chosen)
+            chosen.extras = merged_extras
+            if chosen.req is not None:
+                chosen.req = copy.copy(chosen.req)
+                chosen.req.extras = set(merged_extras)
+        by_key[key] = chosen
     return by_key.values()
 
 
