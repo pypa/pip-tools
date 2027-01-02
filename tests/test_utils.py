@@ -700,6 +700,8 @@ def test_callback_config_file_defaults(pyproject_param, new_default, make_config
         ("trusted_host", "not-a-list"),
         ("annotate", "not-a-bool"),
         ("max_rounds", "not-an-int"),
+        ("max_rounds", 0),
+        ("max_rounds", -1),
         ("constraint", "not-an-list"),
     ),
 )
